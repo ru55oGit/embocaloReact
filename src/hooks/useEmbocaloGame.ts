@@ -8,6 +8,7 @@ import { randConsonant, randVowel, scoreForWord } from "../game/variants/words/w
 import { CellValue, Grid, GridPos, Variant } from "../game/types";
 import { SupportedLanguage, TRANSLATIONS } from "../i18n/translations";
 import { playErrorSound, playSuccessSound } from "../utils/sound";
+import { InProgressGame } from "../utils/inProgressGameState";
 
 export interface PopFeedback {
   cells: GridPos[];
@@ -37,7 +38,7 @@ function resolveActualLanding(grid: Grid, landed: GridPos, rowPhase: number): Gr
   return alt ?? null;
 }
 
-export function useEmbocaloGame(variant: Variant, language: SupportedLanguage) {
+export function useEmbocaloGame(variant: Variant, language: SupportedLanguage, resumeFrom?: InProgressGame) {
   const isLetters = variant === "letters";
   const isNumbers = variant === "numbers";
   // Las dos comparten "disparar solo pega, el jugador borra a mano
@@ -51,18 +52,22 @@ export function useEmbocaloGame(variant: Variant, language: SupportedLanguage) {
     return fruitsEngine.randomValue();
   }, [isLetters, isNumbers, language]);
 
-  const [grid, setGrid] = useState<Grid>(() => initialGrid(rollInitial, INITIAL_ROWS));
-  const [score, setScore] = useState(0);
+  // Si hay una partida en curso guardada (misma variante + idioma, ver
+  // utils/inProgressGameState.ts), todo el estado arranca desde ahí en vez
+  // de una grilla nueva — así recargar la página o irse y volver retoma
+  // exactamente donde estaba, hasta que esa partida termine de verdad.
+  const [grid, setGrid] = useState<Grid>(() => resumeFrom?.grid ?? initialGrid(rollInitial, INITIAL_ROWS));
+  const [score, setScore] = useState(() => resumeFrom?.score ?? 0);
   const [gameOver, setGameOver] = useState(false);
   // Pausa: solo detiene la barra de progreso (no hay reloj acá) — el
   // jugador tampoco puede disparar/arrastrar mientras tanto, ver
   // GameBoard.
   const [paused, setPaused] = useState(false);
   // 0..1, cuánto se llenó la barra de progreso.
-  const [progress, setProgress] = useState(0);
+  const [progress, setProgress] = useState(() => resumeFrom?.progress ?? 0);
   // Solo baja en letras/números (cada SPEEDUP_MILESTONE_COUNT palabras o
   // metas) — ver clearWordPath/clearNumberPath.
-  const [rowDropIntervalMs, setRowDropIntervalMs] = useState(ROW_DROP_INTERVAL_MS);
+  const [rowDropIntervalMs, setRowDropIntervalMs] = useState(() => resumeFrom?.rowDropIntervalMs ?? ROW_DROP_INTERVAL_MS);
   const [popFeedback, setPopFeedback] = useState<PopFeedback | null>(null);
   const popFeedbackTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Mensaje de error transitorio (ej. "Ya usaste SOL") — antes un intento
@@ -81,7 +86,7 @@ export function useEmbocaloGame(variant: Variant, language: SupportedLanguage) {
   // todos los índices de fila en 1, así que hay que compensar la paridad
   // para que la adyacencia hexagonal (y el dibujo) sigan coincidiendo con
   // la posición física real de cada celda ya existente.
-  const [rowPhase, setRowPhase] = useState(0);
+  const [rowPhase, setRowPhase] = useState(() => resumeFrom?.rowPhase ?? 0);
   const rowPhaseRef = useRef(rowPhase);
   rowPhaseRef.current = rowPhase;
 
@@ -89,7 +94,7 @@ export function useEmbocaloGame(variant: Variant, language: SupportedLanguage) {
   // 10, la ventana habilitada para borrar es siempre {piso, piso+1}, y
   // solo sumar exactamente piso+1 sube la meta (sumar el piso de nuevo es
   // válido pero no la sube — ver clearNumberPath).
-  const [numberFloor, setNumberFloor] = useState(MIN_TARGET_SUM);
+  const [numberFloor, setNumberFloor] = useState(() => resumeFrom?.numberFloor ?? MIN_TARGET_SUM);
   const numberFloorRef = useRef(numberFloor);
   numberFloorRef.current = numberFloor;
 
@@ -98,16 +103,16 @@ export function useEmbocaloGame(variant: Variant, language: SupportedLanguage) {
   // letras se guarda la lista COMPLETA (no solo un contador + la más
   // larga): wordsRecordState necesita las palabras reales para mostrar
   // los chips de "esta partida" en el Home.
-  const [clearsCount, setClearsCount] = useState(0);
-  const [fruitHighlight, setFruitHighlight] = useState(0);
-  const [foundWords, setFoundWords] = useState<string[]>([]);
+  const [clearsCount, setClearsCount] = useState(() => resumeFrom?.clearsCount ?? 0);
+  const [fruitHighlight, setFruitHighlight] = useState(() => resumeFrom?.fruitHighlight ?? 0);
+  const [foundWords, setFoundWords] = useState<string[]>(() => resumeFrom?.foundWords ?? []);
 
   // Solo lo usa frutas (un único disparador sin elección del jugador) —
   // letras no tiene "next" acá: el carrusel de cada disparador es estado
   // propio de LetterShooters, el jugador elige la letra antes de disparar.
   // Números sí usa un "next" (un solo disparador, sin elección, como
   // frutas).
-  const [nextValue, setNextValue] = useState<CellValue>(() => (isLetters ? "" : rollInitial()));
+  const [nextValue, setNextValue] = useState<CellValue>(() => resumeFrom?.nextValue ?? (isLetters ? "" : rollInitial()));
 
   // --- Barra de progreso: tick cada 100ms por diff de Date.now() (no un
   // contador fijo), mismo criterio que el reloj de Encastralo. ---

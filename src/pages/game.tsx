@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
@@ -23,6 +23,7 @@ import { recordLastPlayed } from "../utils/lastPlayedState";
 import { getBest } from "../utils/storage";
 import { maybeSaveVariantRecord } from "../utils/variantRecordState";
 import { maybeSaveWordsRecord } from "../utils/wordsRecordState";
+import { clearInProgressGame, loadInProgressGame, saveInProgressGame } from "../utils/inProgressGameState";
 
 const ACCENT = "#e74c3c";
 
@@ -55,7 +56,12 @@ export default function Game() {
 function GamePlaying({ variant }: { variant: Variant }) {
   const navigate = useNavigate();
   const { t, currentLanguage } = useLanguage();
-  const game = useEmbocaloGame(variant, currentLanguage);
+  // Lectura síncrona (localStorage) — si hay una partida sin terminar de
+  // esta variante Y este idioma, se retoma en vez de arrancar una nueva.
+  // Cambiar de idioma no debe resumir una partida vieja en otro idioma (en
+  // "letters" la grilla tendría letras de un diccionario distinto).
+  const [savedGame] = useState(() => loadInProgressGame(variant, currentLanguage));
+  const game = useEmbocaloGame(variant, currentLanguage, savedGame ?? undefined);
 
   // Letras guarda un "mejor puntaje" por idioma (el diccionario cambia
   // por completo entre es/en/pt) — frutas/números no dependen del idioma.
@@ -66,9 +72,49 @@ function GamePlaying({ variant }: { variant: Variant }) {
 
   useEffect(() => {
     recordLastPlayed();
-    track("game_start", { variant });
+    // Retomar una partida guardada no es un "inicio" nuevo — no corresponde
+    // trackearlo de nuevo (mismo criterio que el resto del hub).
+    if (!savedGame) track("game_start", { variant });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // Guarda la partida en curso después de cualquier cambio relevante, para
+  // poder retomarla si el jugador se va y vuelve (o recarga) — y la borra
+  // apenas termina (no tiene sentido "retomar" una partida ya perdida). Un
+  // restart (o revivir con el rewarded) también pasa por acá: la próxima
+  // corrida de este efecto ya guarda el estado fresco encima del viejo.
+  useEffect(() => {
+    if (game.gameOver) {
+      clearInProgressGame(variant, currentLanguage);
+      return;
+    }
+    saveInProgressGame(variant, currentLanguage, {
+      grid: game.grid,
+      score: game.score,
+      rowPhase: game.rowPhase,
+      rowDropIntervalMs: game.rowDropIntervalMs,
+      progress: game.progress,
+      numberFloor: game.numberFloor,
+      clearsCount: game.clearsCount,
+      fruitHighlight: game.fruitHighlight,
+      foundWords: game.foundWords,
+      nextValue: game.nextValue,
+    });
+  }, [
+    game.gameOver,
+    variant,
+    currentLanguage,
+    game.grid,
+    game.score,
+    game.rowPhase,
+    game.rowDropIntervalMs,
+    game.progress,
+    game.numberFloor,
+    game.clearsCount,
+    game.fruitHighlight,
+    game.foundWords,
+    game.nextValue,
+  ]);
 
   useEffect(() => {
     if (game.gameOver && !trackedGameOverRef.current) {
