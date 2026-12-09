@@ -320,7 +320,7 @@ export default function Home() {
         }}>
           <Box sx={{
             width: "100%", aspectRatio: "1 / 1", borderRadius: "16px", backgroundColor: "#f3f3f3",
-            mb: 2, display: "flex", alignItems: "flex-start", justifyContent: "center", pt: 2,
+            mb: 2, display: "flex", alignItems: "stretch", justifyContent: "center", pt: 2, pb: 2,
           }}>
             <DemoPreview />
           </Box>

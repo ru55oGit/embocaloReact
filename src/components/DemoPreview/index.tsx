@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Box from "@mui/material/Box";
 
 const ACCENT = "#e74c3c";
 const COLS = 6;
-const ROWS = 4;
 // Proporción del gap respecto a la celda (no un gap fijo en px) — así la
 // grilla entera escala como un bloque, sin que el aire entre burbujas se
 // vea desproporcionado en ningún tamaño.
@@ -14,7 +13,7 @@ const WIDTH_IN_CELLS = COLS + (COLS - 1) * GAP_RATIO + 0.5;
 const MIN_CELL = 22;
 const MAX_CELL = 56;
 
-// 4 filas, grilla hexagonal real (las filas "impares" corridas media
+// 3 filas, grilla hexagonal real (las filas "impares" corridas media
 // celda, como el tablero de verdad) — la ÚLTIMA fila (la más cerca del
 // disparador) arma "SOL" en las columnas 1-2-3; la columna 3 arranca
 // vacía y la completa el disparo. Tiene que ser la última fila, no una
@@ -22,12 +21,11 @@ const MAX_CELL = 56;
 // abajo para llegar a esta, en vez de chocar contra la primera que
 // encuentra.
 const FILLER: (string | null)[][] = [
-  ["R", "A", "I", "R", "S", "T"],
   ["J", "E", "N", "J", "M", "D"],
   ["Z", "Q", "W", "X", "Y", "K"],
   ["P", "S", "O", null, "A", "B"],
 ];
-const SHOT_ROW = 3;
+const SHOT_ROW = 2;
 const WORD_COLS = [1, 2, 3];
 const SHOT_COL = 3;
 const SHOT_LETTER = "L";
@@ -69,7 +67,14 @@ export default function DemoPreview() {
   // de abajo podía dejar la última columna pegada contra el borde.
   const cell = Math.max(MIN_CELL, Math.min(MAX_CELL, (containerWidth * 0.94) / WIDTH_IN_CELLS)) || MIN_CELL;
   const gap = cell * GAP_RATIO;
-  const shotTravelPx = cell * 2.5;
+
+  // Distancia real desde la burbuja del disparador (abajo) hasta la celda
+  // donde se encastra la L — medida, no un número fijo, porque el hueco
+  // entre la grilla y el disparador depende del alto del recuadro. Así la
+  // L arranca exactamente desde el disparador y viaja hasta su lugar.
+  const shooterRef = useRef<HTMLDivElement>(null);
+  const targetRef = useRef<HTMLDivElement>(null);
+  const [shotOffset, setShotOffset] = useState({ x: 0, y: cell * 2.5 });
 
   const [phase, setPhase] = useState<Phase>("idle");
   const [selectCount, setSelectCount] = useState(0);
@@ -99,6 +104,24 @@ export default function DemoPreview() {
     };
   }, []);
 
+  useLayoutEffect(() => {
+    // Solo se mide en "idle": ahí la celda destino no tiene transform de
+    // selección/borrado que distorsione su posición.
+    if (phase !== "idle") return;
+    const shooter = shooterRef.current;
+    const target = targetRef.current;
+    if (!shooter || !target) return;
+    const s = shooter.getBoundingClientRect();
+    const t = target.getBoundingClientRect();
+    // El rect de la celda incluye su transform (scale 0.6 + translate), así
+    // que se compara contra el centro y se descuenta el desplazamiento ya
+    // aplicado para obtener la posición de reposo.
+    const restX = t.left + t.width / 2 - shotOffset.x;
+    const restY = t.top + t.height / 2 - shotOffset.y;
+    const next = { x: s.left + s.width / 2 - restX, y: s.top + s.height / 2 - restY };
+    if (Math.abs(next.x - shotOffset.x) > 0.5 || Math.abs(next.y - shotOffset.y) > 0.5) setShotOffset(next);
+  }, [phase, cell, containerWidth, shotOffset]);
+
   const shotLanded = phase !== "idle";
   const clearing = phase === "clearing";
 
@@ -115,12 +138,18 @@ export default function DemoPreview() {
   }
 
   return (
+    // Grilla arriba, disparador abajo (space-between sobre todo el alto del
+    // recuadro) — mismo armado que la card de Embocalo en el hub.
     <Box
-      ref={containerRef}
       sx={{
-        display: "flex", flexDirection: "column", gap: `${gap}px`, alignItems: "flex-start", width: "100%",
+        display: "flex", flexDirection: "column", justifyContent: "space-between", alignItems: "center",
+        width: "100%", height: "100%",
         "@media (prefers-reduced-motion: reduce)": { "& *": { transition: "none !important" } },
       }}
+    >
+    <Box
+      ref={containerRef}
+      sx={{ display: "flex", flexDirection: "column", gap: `${gap}px`, alignItems: "flex-start", width: "100%" }}
     >
       {FILLER.map((row, r) => (
         <Box key={r} sx={{ display: "flex", gap: `${gap}px`, ml: r % 2 === 1 ? `${cell / 2}px` : 0 }}>
@@ -132,13 +161,14 @@ export default function DemoPreview() {
             const fadingOut = clearing && selected;
 
             let transform = "translateY(0) scale(1)";
-            if (hidden) transform = `translateY(${shotTravelPx}px) scale(0.6)`;
+            if (hidden) transform = `translate(${shotOffset.x}px, ${shotOffset.y}px)`;
             else if (fadingOut) transform = "translateY(0) scale(0.4)";
             else if (selected) transform = "translateY(0) scale(1.12)";
 
             return (
               <Box
                 key={c}
+                ref={isShotCell ? targetRef : undefined}
                 sx={{
                   width: cell, height: cell, borderRadius: "50%",
                   display: "flex", alignItems: "center", justifyContent: "center",
@@ -163,6 +193,31 @@ export default function DemoPreview() {
           })}
         </Box>
       ))}
+    </Box>
+
+      {/* Disparador: flechita + burbuja con la L que se va a disparar. La
+          L se va con el disparo (la celda de la grilla arranca desde acá)
+          y reaparece al reiniciar el ciclo. */}
+      <Box sx={{ display: "flex", flexDirection: "column", alignItems: "center", gap: `${gap}px` }}>
+        <Box component="span" sx={{ color: ACCENT, fontSize: cell * 0.55, lineHeight: 1, fontWeight: 800 }}>
+          ↑
+        </Box>
+        <Box
+          ref={shooterRef}
+          sx={{
+            width: cell, height: cell, borderRadius: "50%",
+            display: "flex", alignItems: "center", justifyContent: "center",
+            fontWeight: 800, fontSize: cell * 0.42,
+            backgroundColor: "#fff", color: ACCENT,
+            boxShadow: "0 2px 4px rgba(0,0,0,0.2)",
+            opacity: phase === "idle" ? 1 : 0,
+            transform: phase === "idle" ? "scale(1)" : "scale(0.4)",
+            transition: phase === "idle" ? "transform 0.3s cubic-bezier(.34,1.56,.64,1), opacity 0.2s ease" : "none",
+          }}
+        >
+          {SHOT_LETTER}
+        </Box>
+      </Box>
     </Box>
   );
 }
