@@ -83,6 +83,7 @@ const GAME_URLS = [
   "emojionado.com",
   "encastralo.com",
   "embocalo.com",
+  "minados.com",
 ];
 
 // Misma paleta de 5 colores del logo BOLUDEANDO (og-image.jpg), ciclando
