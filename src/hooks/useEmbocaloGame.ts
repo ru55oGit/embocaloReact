@@ -30,6 +30,10 @@ const INITIAL_VOWEL_RATIO = 0.4;
 // que se note por qué) — en vez de tirar el disparo, se reubica en el
 // vecino hexagonal vacío más cercano, así casi ningún tiro se pierde de
 // verdad.
+// Relleno cuando el jugador vacía la grilla — ver pendingRefillRows.
+const EMPTY_REFILL_ROWS = 2;
+const EMPTY_REFILL_DELAY_MS = 1000;
+
 function resolveActualLanding(grid: Grid, landed: GridPos, rowPhase: number): GridPos | null {
   if (grid[landed.r][landed.c] === null) return landed;
   const alt = hexNeighbors(landed.r, landed.c, rowPhase).find(
@@ -148,6 +152,32 @@ export function useEmbocaloGame(variant: Variant, language: SupportedLanguage, r
       setRowPhase((p) => (p + 1) % 2);
     }
   }, [progress, gameOver, rollInitial]);
+
+  // Grilla vacía (el jugador borró todo): sin esto había que esperar a que
+  // se llene la barra entera para tener algo con qué jugar. Se programan
+  // EMPTY_REFILL_ROWS bajadas, una por segundo. Es un contador aparte (no
+  // un efecto atado a "está vacía") porque después de la primera bajada la
+  // grilla ya no está vacía y la segunda se cancelaría.
+  const [pendingRefillRows, setPendingRefillRows] = useState(0);
+  const gridIsEmpty = grid.every((row) => row.every((cell) => cell === null));
+  useEffect(() => {
+    if (gridIsEmpty && !gameOver) setPendingRefillRows((n) => (n > 0 ? n : EMPTY_REFILL_ROWS));
+  }, [gridIsEmpty, gameOver]);
+
+  useEffect(() => {
+    if (pendingRefillRows <= 0 || gameOver || paused) return;
+    const id = setTimeout(() => {
+      const result = dropOneRow(gridRef.current, rollInitial, rowPhaseRef.current);
+      setGrid(result.grid);
+      // La barra arranca de cero con cada relleno: si no, podía caer una
+      // bajada "normal" pegada a la del relleno.
+      setProgress(0);
+      if (result.gameOver) setGameOver(true);
+      else setRowPhase((p) => (p + 1) % 2);
+      setPendingRefillRows((n) => n - 1);
+    }, EMPTY_REFILL_DELAY_MS);
+    return () => clearTimeout(id);
+  }, [pendingRefillRows, gameOver, paused, rollInitial]);
 
   function showPop(cells: GridPos[], points: number, label?: string) {
     setPopFeedback({ cells, points, label });
@@ -355,6 +385,7 @@ export function useEmbocaloGame(variant: Variant, language: SupportedLanguage, r
     setFruitHighlight(0);
     setFoundWords([]);
     setRowDropIntervalMs(ROW_DROP_INTERVAL_MS);
+    setPendingRefillRows(0);
     if (!isLetters) setNextValue(rollInitial());
   }
 
