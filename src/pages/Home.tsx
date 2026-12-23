@@ -23,7 +23,11 @@ import { getWordsRecord, WordsRecord } from "../utils/wordsRecordState";
 import { buildEmbocaloRecordPngFile } from "../utils/shareImage";
 
 const ACCENT = "#e74c3c";
-const CARD_BG = "#eb6f62";
+// Card destacada: en inglés usa el rojo de la bandera de EE.UU. (Old Glory
+// Red #B31942), que acompaña al fondo azul; el resto de los idiomas
+// mantiene el salmón de siempre.
+const CARD_BG_BY_LANGUAGE: Record<string, string> = { en: "#B31942" };
+const CARD_BG_DEFAULT = "#eb6f62";
 
 const CATEGORIES: Variant[] = ["fruits", "numbers", "letters"];
 
@@ -41,6 +45,7 @@ export default function Home() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { t, currentLanguage } = useLanguage();
+  const CARD_BG = CARD_BG_BY_LANGUAGE[currentLanguage] ?? CARD_BG_DEFAULT;
 
   const hubUrlWithLang = `${HUB_URL}&lang=${currentLanguage}`;
 
