@@ -22,7 +22,10 @@ import { getVariantRecord, VariantRunRecord } from "../utils/variantRecordState"
 import { getWordsRecord, WordsRecord } from "../utils/wordsRecordState";
 import { buildEmbocaloRecordPngFile } from "../utils/shareImage";
 
-const ACCENT = "#e74c3c";
+// En inglés el rojo de la página (header, botones, fichas) es el de la
+// bandera de EE.UU. (Old Glory Red #B31942); el resto mantiene el de siempre.
+const ACCENT_BY_LANGUAGE: Record<string, string> = { en: "#B31942" };
+const ACCENT_DEFAULT = "#e74c3c";
 // Card destacada: en inglés usa el rojo de la bandera de EE.UU. (Old Glory
 // Red #B31942), que acompaña al fondo azul; el resto de los idiomas
 // mantiene el salmón de siempre.
@@ -45,6 +48,7 @@ export default function Home() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { t, currentLanguage } = useLanguage();
+  const ACCENT = ACCENT_BY_LANGUAGE[currentLanguage] ?? ACCENT_DEFAULT;
   const CARD_BG = CARD_BG_BY_LANGUAGE[currentLanguage] ?? CARD_BG_DEFAULT;
 
   const hubUrlWithLang = `${HUB_URL}&lang=${currentLanguage}`;

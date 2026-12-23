@@ -9,7 +9,11 @@ import ListItemText from "@mui/material/ListItemText";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useLanguage } from "../../i18n/LanguageContext";
 
-const ACCENT = "#e74c3c";
+// Header, menú y diálogos: en inglés usan el rojo de la bandera de EE.UU.
+// (Old Glory Red #B31942), igual que la card destacada de la home; el resto
+// de los idiomas mantiene el rojo de siempre.
+const ACCENT_BY_LANGUAGE: Record<string, string> = { en: "#B31942" };
+const ACCENT_DEFAULT = "#e74c3c";
 
 const RAIN_EMOJIS = [
   "🍎", "🍌", "🍇", "🍊", "🍓", "🍍", "🔢", "🔤", "🫧", "🎯",
@@ -39,6 +43,7 @@ const Layout: React.FC<LayoutProps> = ({ children, onBack, showFooter = false })
   const location = useLocation();
   const navigate = useNavigate();
   const { t, currentLanguage } = useLanguage();
+  const ACCENT = ACCENT_BY_LANGUAGE[currentLanguage] ?? ACCENT_DEFAULT;
   const bg = languageBackground(currentLanguage);
   // El body asoma en el overscroll de celular: que acompañe al idioma.
   useEffect(() => {
