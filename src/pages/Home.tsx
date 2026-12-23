@@ -161,7 +161,7 @@ export default function Home() {
         "embocalo-record.png",
       );
       const shareData: ShareData = {
-        title: "Embocalo",
+        title: t.appName,
         text: `${t.shareRecordText(Number(scoreValue))}\n${SHARE_URL}`,
       };
       if (imageFile && (!navigator.canShare || navigator.canShare({ files: [imageFile] }))) {

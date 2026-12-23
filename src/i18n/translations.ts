@@ -177,7 +177,7 @@ const es: Translation = {
 };
 
 const en: Translation = {
-  appName: "Embocalo",
+  appName: "Bubble Shooter",
   tagline: "shoot · pop · score",
   drawerHome: "Home",
   drawerPlay: "Play",
@@ -188,7 +188,7 @@ const en: Translation = {
   greetingAfternoon: "Good afternoon 🌤️",
   greetingEvening: "Good evening 🌙",
   daysWithoutPlayingMessage: (days) => (days <= 0 ? "Ready for another round?" : days === 1 ? "It's been 1 day since you played" : `It's been ${days} days since you played`),
-  readyToPlayMessage: "Ready to play Embocalo?",
+  readyToPlayMessage: "Ready to play Bubble Shooter?",
   playButton: "Play",
   removeAdsButton: "Remove ads",
   removeAdsButtonBuying: "Redirecting...",
@@ -210,11 +210,11 @@ const en: Translation = {
   recordNumberClearsCaption: (n) => `${n} correct sums`,
   recordWordsCaption: (n) => `Most words in one run: ${n}`,
   recordLongestWordCaption: (word) => `Longest word: ${word} (${word.length} letters)`,
-  shareRecordText: (score) => `I scored ${score} points in Embocalo! 🎯`,
+  shareRecordText: (score) => `I scored ${score} points in Bubble Shooter! 🎯`,
 
-  whatIsTitle: "What is Embocalo?",
+  whatIsTitle: "What is Bubble Shooter?",
   whatIsBody:
-    "Embocalo is a bubble shooter: aim with your finger and shoot bubbles at a hex board that slowly drops. Pick one of three modes — fruits, numbers, or letters — each with its own way to clear the board before the ceiling reaches you.",
+    "Bubble Shooter is the classic bubble-popping game: aim with your finger and shoot bubbles at a hex board that slowly drops. Pick one of three modes — fruits, numbers, or letters — each with its own way to clear the board before the ceiling reaches you.",
   howToPlayTitle: "How to play",
   howToPlayFruits: "Drag from the shooter to aim and release to fire. Connect 3 or more matching fruits and they pop on their own.",
   howToPlayNumbers: "You fire one number at a time (no choice). To clear them, swipe across connected numbers that add up to the current goal.",
@@ -258,19 +258,19 @@ const en: Translation = {
 
   privacyTitle: "Privacy Policy",
   privacySections: [
-    { heading: "What data we collect", body: "Embocalo doesn't require sign-up or an account. We store your best score per mode and your chosen language locally in your browser (localStorage) — this data never leaves your device." },
+    { heading: "What data we collect", body: "Bubble Shooter doesn't require sign-up or an account. We store your best score per mode and your chosen language locally in your browser (localStorage) — this data never leaves your device." },
     { heading: "Google AdSense", body: "We use Google AdSense to show ads. AdSense may use cookies to show relevant ads based on your activity on other sites. You can manage your ad preferences at adssettings.google.com." },
     { heading: "Cookies", body: "We use our own technical cookies (language preference) and third-party cookies (Google AdSense, Google Analytics) to measure site usage and show advertising." },
     { heading: "Third-party services", body: "This game is part of Boludeando's network of games and may show ads from other games in the hub, managed by our in-house platform Boludeando Ads, and process advertiser payments via MercadoPago." },
     { heading: "Rewarded ads", body: "When you choose to watch a rewarded ad, you're shown an ad creative (ours or an advertiser's) in exchange for an in-game benefit. No additional personal information is collected through this mechanism." },
-    { heading: "Children", body: "Embocalo is not specifically directed at children under 13 and we do not knowingly collect personal information from children." },
+    { heading: "Children", body: "Bubble Shooter is not specifically directed at children under 13 and we do not knowingly collect personal information from children." },
     { heading: "Changes to this policy", body: "We may update this policy from time to time. Changes are posted on this same page." },
     { heading: "Contact", body: "For privacy questions, email us at boludeando.app@gmail.com." },
   ],
 };
 
 const pt: Translation = {
-  appName: "Embocalo",
+  appName: "Bubble Shooter",
   tagline: "atire · encaixe · pontue",
   drawerHome: "Início",
   drawerPlay: "Jogar",
@@ -281,7 +281,7 @@ const pt: Translation = {
   greetingAfternoon: "Boa tarde 🌤️",
   greetingEvening: "Boa noite 🌙",
   daysWithoutPlayingMessage: (days) => (days <= 0 ? "Vamos jogar de novo?" : days === 1 ? "Faz 1 dia que você não joga" : `Faz ${days} dias que você não joga`),
-  readyToPlayMessage: "Pronto para jogar Embocalo?",
+  readyToPlayMessage: "Pronto para jogar Bubble Shooter?",
   playButton: "Jogar",
   removeAdsButton: "Remover anúncios",
   removeAdsButtonBuying: "Redirecionando...",
@@ -303,11 +303,11 @@ const pt: Translation = {
   recordNumberClearsCaption: (n) => `${n} somas certas`,
   recordWordsCaption: (n) => `Mais palavras em uma partida: ${n}`,
   recordLongestWordCaption: (word) => `Palavra mais longa: ${word} (${word.length} letras)`,
-  shareRecordText: (score) => `Fiz ${score} pontos no Embocalo! 🎯`,
+  shareRecordText: (score) => `Fiz ${score} pontos em Bubble Shooter! 🎯`,
 
-  whatIsTitle: "O que é Embocalo?",
+  whatIsTitle: "O que é Bubble Shooter?",
   whatIsBody:
-    "Embocalo é um bubble-shooter: você aponta com o dedo e dispara bolhas num tabuleiro hexagonal que desce de pouco em pouco. Escolha entre três modos — frutas, números ou letras — cada um com sua própria forma de limpar o tabuleiro antes que o teto te alcance.",
+    "Bubble Shooter é o clássico jogo de estourar bolhas: você aponta com o dedo e dispara bolhas num tabuleiro hexagonal que desce de pouco em pouco. Escolha entre três modos — frutas, números ou letras — cada um com sua própria forma de limpar o tabuleiro antes que o teto te alcance.",
   howToPlayTitle: "Como jogar",
   howToPlayFruits: "Arraste a partir do disparador para apontar e solte para disparar. Ao conectar 3 ou mais frutas iguais, elas estouram sozinhas.",
   howToPlayNumbers: "Você dispara um número por vez (sem escolha). Para apagá-los, deslize o dedo por números conectados que somem a meta atual.",
@@ -351,12 +351,12 @@ const pt: Translation = {
 
   privacyTitle: "Política de Privacidade",
   privacySections: [
-    { heading: "Quais dados coletamos", body: "O Embocalo não exige cadastro nem conta. Guardamos localmente no seu navegador (localStorage) sua melhor pontuação por modo e o idioma escolhido — esses dados nunca saem do seu dispositivo." },
+    { heading: "Quais dados coletamos", body: "Bubble Shooter não exige cadastro nem conta. Guardamos localmente no seu navegador (localStorage) sua melhor pontuação por modo e o idioma escolhido — esses dados nunca saem do seu dispositivo." },
     { heading: "Google AdSense", body: "Usamos o Google AdSense para exibir anúncios. O AdSense pode usar cookies para mostrar anúncios relevantes com base na sua atividade em outros sites. Você pode gerenciar suas preferências em adssettings.google.com." },
     { heading: "Cookies", body: "Usamos cookies técnicos próprios (preferência de idioma) e de terceiros (Google AdSense, Google Analytics) para medir o uso do site e exibir publicidade." },
     { heading: "Serviços de terceiros", body: "Este jogo faz parte da rede de jogos do Boludeando e pode exibir anúncios de outros jogos do hub, gerenciados pela nossa plataforma própria Boludeando Ads, e processar pagamentos de anunciantes via MercadoPago." },
     { heading: "Anúncios recompensados", body: "Ao optar por ver um anúncio recompensado, você vê uma peça publicitária (nossa ou de um anunciante) em troca de um benefício dentro do jogo. Nenhuma informação pessoal adicional é coletada por esse mecanismo." },
-    { heading: "Menores de idade", body: "O Embocalo não é direcionado especificamente a menores de 13 anos e não coletamos intencionalmente informações pessoais de menores." },
+    { heading: "Menores de idade", body: "Bubble Shooter não é direcionado especificamente a menores de 13 anos e não coletamos intencionalmente informações pessoais de menores." },
     { heading: "Mudanças nesta política", body: "Podemos atualizar esta política ocasionalmente. As mudanças são publicadas nesta mesma página." },
     { heading: "Contato", body: "Para dúvidas sobre privacidade, escreva para boludeando.app@gmail.com." },
   ],
